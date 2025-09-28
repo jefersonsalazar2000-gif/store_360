@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
+    <title>MEGA STORE 360</title>
+
+    <!-- PWA Manifest and Theme -->
+    <meta name="description" content="Tu portal de afiliados con los mejores productos.">
+    <meta name="theme-color" content="#161B22">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="https://placehold.co/192x192/c43ad6/FFFFFF?text=M">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        html, body { scroll-behavior: smooth; }
+        body { font-family: 'Outfit', sans-serif; background-color: #0D1117; color: #c9d1d9; }
+        .gradient-text { background: linear-gradient(90deg, #30CFD0, #c43ad6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .card { background-color: #161B22; border: 1px solid #30363d; transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .card:hover { transform: translateY(-8px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2), 0 10px 10px -5px rgba(0, 0, 0, 0.1); }
+        .btn-amazon { background: linear-gradient(90deg, #30CFD0, #c43ad6); transition: all 0.3s ease; color: #FFFFFF; }
+        .btn-amazon:hover { box-shadow: 0 0 20px rgba(196, 58, 214, 0.5); transform: scale(1.05); }
+        .btn-admin { background-color: #8B5CF6; }
+        .btn-edit { background-color: #3B82F6; }
+        .btn-delete { background-color: #EF4444; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #161B22; }
+        ::-webkit-scrollbar-thumb { background: #30363d; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #586069; }
+        .modal { background-color: rgba(13, 17, 23, 0.8); backdrop-filter: blur(5px); }
+        .file-input-label { background-color: #374151; color: white; padding: 0.5rem 1rem; border-radius: 0.375rem; cursor: pointer; transition: background-color 0.2s; }
+        .file-input-label:hover { background-color: #4B5563; }
+        .spinner { border-top-color: #30CFD0; animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Header -->
+    <header class="bg-[#161B22]/80 backdrop-blur-lg sticky top-0 z-40 border-b border-[#30363d]">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <div class="flex items-center gap-3">
+                    <svg class="w-10 h-10 md:w-12 md:h-12" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <defs><linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#30CFD0;" /><stop offset="100%" style="stop-color:#c43ad6;" /></linearGradient></defs>
+                        <circle cx="50" cy="50" r="46" fill="#161B22" stroke="url(#logoGradient)" stroke-width="8"/><text x="50" y="55" font-family="Outfit, sans-serif" font-size="40" font-weight="900" fill="url(#logoGradient)" text-anchor="middle" alignment-baseline="middle">J_A</text>
+                    </svg>
+                    <h1 class="text-2xl sm:text-3xl md:text-4xl font-black gradient-text">MEGA STORE 360</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button id="admin-toggle" title="Modo Administrador" class="text-gray-400 hover:text-white transition-colors p-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0 3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div id="admin-controls" class="hidden mb-8 text-center">
+            <button id="add-product-btn" class="btn-admin text-white font-bold py-2 px-6 rounded-lg shadow-lg hover:shadow-xl transition-all">
+                + Agregar Producto Nuevo
+            </button>
+        </div>
+        <div class="mb-8 p-4 bg-[#161B22] border border-[#30363d] rounded-lg flex flex-col sm:flex-row gap-4 items-center">
+            <input type="search" id="search-input" placeholder="🔍 Buscar productos..." class="w-full sm:w-2/3 bg-[#0D1117] border border-[#30363d] rounded-md px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-[#30CFD0]">
+            <select id="category-filter" class="w-full sm:w-1/3 bg-[#0D1117] border border-[#30363d] rounded-md px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-[#30CFD0]">
+                <option value="all">Todas las Categorías</option>
+            </select>
+        </div>
+
+        <div id="loader" class="flex justify-center items-center py-20">
+            <div class="spinner h-16 w-16 rounded-full border-4 border-t-4 border-gray-600"></div>
+        </div>
+        <div id="product-grid" class="hidden grid grid-cols-2 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 sm:gap-8">
+            <!-- Products will be rendered here -->
+        </div>
+    </main>
+    
+    <!-- Product Modal -->
+    <div id="product-modal" class="fixed inset-0 modal z-50 hidden items-center justify-center p-4">
+        <div class="card w-full max-w-2xl max-h-[90vh] flex flex-col rounded-xl overflow-hidden">
+            <div class="flex justify-between items-center p-6 border-b border-[#30363d]">
+                <h2 id="modal-title" class="text-2xl font-bold gradient-text"></h2>
+                <button id="close-modal-btn" class="text-gray-400 hover:text-white text-3xl">&times;</button>
+            </div>
+            <div class="p-6 overflow-y-auto flex-grow">
+                <form id="product-form" class="space-y-4">
+                    <input type="hidden" id="product-id">
+                    <div><label for="product-name" class="block text-sm font-medium text-gray-400">Nombre del Producto</label><input type="text" id="product-name" required class="mt-1 block w-full bg-[#0D1117] border border-[#30363d] rounded-md p-2 text-white"></div>
+                    <div><label for="product-category" class="block text-sm font-medium text-gray-400">Categoría</label><input type="text" id="product-category" required class="mt-1 block w-full bg-[#0D1117] border border-[#30363d] rounded-md p-2 text-white"></div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div><label for="product-price" class="block text-sm font-medium text-gray-400">Precio (ej. 49.99)</label><input type="number" step="0.01" id="product-price" required class="mt-1 block w-full bg-[#0D1117] border border-[#30363d] rounded-md p-2 text-white"></div>
+                        <div><label for="product-rating" class="block text-sm font-medium text-gray-400">Rating (ej. 4.8)</label><input type="number" step="0.1" max="5" min="0" id="product-rating" required class="mt-1 block w-full bg-[#0D1117] border border-[#30363d] rounded-md p-2 text-white"></div>
+                    </div>
+                    <div><label for="product-imageUrl" class="block text-sm font-medium text-gray-400">URL de la Imagen</label><input type="text" id="product-imageUrl" placeholder="Pegue la URL o suba un archivo" required class="mt-1 block w-full bg-[#0D1117] border border-[#30363d] rounded-md p-2 text-white"></div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-400">O sube un archivo:</label>
+                        <div class="mt-2 flex items-center gap-4">
+                            <label for="product-imageFile" class="file-input-label">Seleccionar archivo</label><input type="file" id="product-imageFile" accept="image/*" class="hidden">
+                            <img id="image-preview" src="" alt="Vista previa" class="h-16 w-16 object-cover rounded-md hidden bg-[#0D1117]">
+                        </div>
+                    </div>
+                    <div><label for="product-affiliateUrl" class="block text-sm font-medium text-gray-400">URL de Afiliado de Amazon</label><input type="url" id="product-affiliateUrl" required class="mt-1 block w-full bg-[#0D1117] border border-[#30363d] rounded-md p-2 text-white"></div>
+                </form>
+            </div>
+            <div class="p-6 border-t border-[#30363d] bg-[#0D1117]">
+                 <button id="save-product-btn" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-lg transition-colors disabled:bg-gray-500 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+                    <span id="save-btn-text">Guardar Cambios</span>
+                    <div id="save-spinner" class="spinner h-5 w-5 rounded-full border-2 border-t-2 border-gray-200 hidden"></div>
+                 </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirm-modal" class="fixed inset-0 modal z-50 hidden items-center justify-center p-4">
+        <div class="card w-full max-w-sm rounded-xl p-6">
+            <h3 id="confirm-title" class="text-xl font-bold text-white text-center"></h3>
+            <p id="confirm-message" class="text-gray-400 text-center my-4"></p>
+            <div class="flex justify-center gap-4 mt-6">
+                <button id="confirm-cancel-btn" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-lg transition-colors">Cancelar</button>
+                <button id="confirm-ok-btn" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-6 rounded-lg transition-colors">Eliminar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-[#161B22] border-t border-[#30363d] mt-12">
+        <div class="container mx-auto py-6 px-4 text-center text-gray-500">
+            <p>&copy; <span id="year"></span> MEGA STORE 360. Todos los derechos reservados.</p>
+            <p class="text-xs mt-2">Como Afiliado de Amazon, gano por compras calificadas.</p>
+            <a href="http://www.youtube.com/@SABIDURIAANIMAL86" target="_blank" rel="noopener noreferrer" class="inline-block mt-4 bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-lg transition-colors shadow-lg">Visita nuestro canal de YouTube</a>
+        </div>
+    </footer>
+    
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, setLogLevel, writeBatch } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
+
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : { apiKey: "DEMO_KEY", authDomain: "demo.firebaseapp.com", projectId: "demo" };
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        
+        // --- Global State ---
+        let allProducts = [];
+        let adminMode = false;
+        
+        // --- DOM Elements ---
+        const loader = document.getElementById('loader');
+        const productGrid = document.getElementById('product-grid');
+        const searchInput = document.getElementById('search-input');
+        const categoryFilter = document.getElementById('category-filter');
+        const adminToggle = document.getElementById('admin-toggle');
+        const adminControls = document.getElementById('admin-controls');
+        const addProductBtn = document.getElementById('add-product-btn');
+        const productModal = document.getElementById('product-modal');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        const productForm = document.getElementById('product-form');
+        const modalTitle = document.getElementById('modal-title');
+        const saveProductBtn = document.getElementById('save-product-btn');
+        const imageFileInput = document.getElementById('product-imageFile');
+        const imageUrlInput = document.getElementById('product-imageUrl');
+        const imagePreview = document.getElementById('image-preview');
+        const confirmModal = document.getElementById('confirm-modal');
+
+        const seedProducts = [
+            { name: "Apple iPhone 15 Pro", category: "Tecnología", price: 999.00, rating: 4.9, imageUrl: "https://images.unsplash.com/photo-1695026224215-b532e03ac5a5?q=80&w=400", affiliateUrl: "https://www.amazon.com/s?k=apple+iphone+15+pro" },
+            { name: "Samsung Galaxy S24 Ultra", category: "Tecnología", price: 1299.99, rating: 4.8, imageUrl: "https://images.unsplash.com/photo-1707135894939-50c183315e9a?q=80&w=400", affiliateUrl: "https://www.amazon.com/s?k=samsung+galaxy+s24+ultra" },
+            { name: "Apple iPhone 15", category: "Tecnología", price: 799.00, rating: 4.8, imageUrl: "https://images.unsplash.com/photo-1694500595393-3b678a17c062?q=80&w=400", affiliateUrl: "https://www.amazon.com/s?k=apple+iphone+15" },
+            { name: "Samsung Galaxy Z Fold 5", category: "Tecnología", price: 1799.99, rating: 4.7, imageUrl: "https://images.unsplash.com/photo-1692131154378-746b1d4db06b?q=80&w=400", affiliateUrl: "https://www.amazon.com/s?k=samsung+galaxy+z+fold+5" },
+            { name: "Samsung Odyssey G9 Monitor", category: "Tecnología", price: 1399.99, rating: 4.8, imageUrl: "https://images.unsplash.com/photo-1624790317452-25712534562d?q=80&w=400", affiliateUrl: "https://www.amazon.com/s?k=samsung+odyssey+g9" },
+            { name: "Logitech MX Master 3S Mouse", category: "Tecnología", price: 99.99, rating: 4.9, imageUrl: "https://images.unsplash.com/photo-1615663249826-b4843b3500a4?q=80&w=400", affiliateUrl: "https://www.amazon.com/s?k=logitech+mx+master+3s" },
+            { name: "Keychron Q1 Pro Keyboard", category: "Tecnología", price: 199.00, rating: 4.9, imageUrl: "https://images.unsplash.com/photo-1595169443218-6d4f1b772c6e?q=80&w=400", affiliateUrl: "https://www.amazon.com/s?k=keychron+q1+pro" },
+            { name: "Sony WH-1000XM5 Headphones", category: "Tecnología", price: 399.99, rating: 4.8, imageUrl: "https://images.unsplash.com/photo-1627841334045-3bd43522209d?q=80&w=400", affiliateUrl: "https://www.amazon.com/s?k=sony+wh-1000xm5" },
+            { name: "GoPro HERO12 Black", category: "Tecnología", price: 399.99, rating: 4.7, imageUrl: "https://images.unsplash.com/photo-1517411262332-475245203c34?q=80&w=400", affiliateUrl: "https://www.amazon.com/s?k=gopro+hero12+black" },
+            { name: "Anker 737 Power Bank", category: "Tecnología", price: 129.99, rating: 4.8, imageUrl: "https://images.unsplash.com/photo-1588665809886-c143a13170a1?q=80&w=400", affiliateUrl: "https://www.amazon.com/s?k=anker+737+power+bank" },
+            { name: "Elgato Stream Deck MK.2", category: "Tecnología", price: 149.99, rating: 4.9, imageUrl: "https://images.unsplash.com/photo-1616499370381-86312a7b3145?q=80&w=400", affiliateUrl: "https://www.amazon.com/s?k=elgato+stream+deck+mk2" },
+            { name: "Razer Kiyo Pro Ultra Webcam", category: "Tecnología", price: 299.99, rating: 4.7, imageUrl: "https://images.unsplash.com/photo-1515378791036-0648a3ef77b2?q=80&w=400", affiliateUrl: "https://www.amazon.com/s?k=razer+kiyo+pro+ultra" },
+            { name: "Sonos Era 300 Speaker", category: "Tecnología", price: 449.00, rating: 4.8, imageUrl: "https://images.unsplash.com/photo-1589252276273-613bdd3673c8?q=80&w=400", affiliateUrl: "https://www.amazon.com/s?k=sonos+era+300" },
+            { name: "Apple Watch Ultra 2", category: "Tecnología", price: 799.00, rating: 4.9, imageUrl: "https://images.unsplash.com/photo-1678733221937-db5998a43589?q=80&w=400", affiliateUrl: "https://www.amazon.com/s?k=apple+watch+ultra+2" },
+            { name: "Nike Air Force 1 '07", category: "Moda y Accesorios", price: 110.00, rating: 4.9, imageUrl: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=400", affiliateUrl: "https://www.amazon.com/s?k=nike+air+force+1+07" },
+            { name: "Levi's 501 Original Fit Jeans", category: "Moda y Accesorios", price: 79.50, rating: 4.7, imageUrl: "https://images.unsplash.com/photo-1602293589914-9e29544ddd5f?q=80&w=400", affiliateUrl: "https://www.amazon.com/s?k=levis+501+original+fit+jeans" },
+            { name: "Carhartt WIP Active Jacket", category: "Moda y Accesorios", price: 248.00, rating: 4.8, imageUrl: "https://images.unsplash.com/photo-1591047139829-d919b5ca2373?q=80&w=400", affiliateUrl: "https://www.amazon.com/s?k=carhartt+wip+active+jacket" },
+            { name: "Patagonia Better Sweater Fleece", category: "Moda y Accesorios", price: 139.00, rating: 4.9, imageUrl: "https://images.unsplash.com/photo-1616258417212-6f3798c17a52?q=80&w=400", affiliateUrl: "https://www.amazon.com/s?k=patagonia+better+sweater" },
+            { name: "Adidas Samba OG Shoes", category: "Moda y Accesorios", price: 100.00, rating: 4.8, imageUrl: "https://images.unsplash.com/photo-1608231387042-8a88e8f81262?q=80&w=400", affiliateUrl: "https://www.amazon.com/s?k=adidas+samba+og" },
+            { name: "The North Face 1996 Nuptse Jacket", category: "Moda y Accesorios", price: 320.00, rating: 4.9, imageUrl: "https://images.unsplash.com/photo-1530263165037-54b94f92df78?q=80&w=400", affiliateUrl: "https://www.amazon.com/s?k=north+face+1996+nuptse+jacket" },
+            { name: "Lululemon ABC Pant", category: "Moda y Accesorios", price: 128.00, rating: 4.8, imageUrl: "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?q=80&w=400", affiliateUrl: "https://www.amazon.com/s?k=lululemon+abc+pant" },
+            { name: "Ray-Ban Wayfarer Classic Sunglasses", category: "Moda y Accesorios", price: 161.00, rating: 4.8, imageUrl: "https://images.unsplash.com/photo-1511499767150-a48a237f0083?q=80&w=400", affiliateUrl: "https://www.amazon.com/s?k=ray-ban+wayfarer+classic" },
+            { name: "Stussy Basic Tee", category: "Moda y Accesorios", price: 45.00, rating: 4.7, imageUrl: "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=400", affiliateUrl: "https://www.amazon.com/s?k=stussy+basic+tee" },
+            { name: "New Balance 550 Sneakers", category: "Moda y Accesorios", price: 110.00, rating: 4.8, imageUrl: "https://images.unsplash.com/photo-1612181341079-a75d53a88b59?q=80&w=400", affiliateUrl: "https://www.amazon.com/s?k=new+balance+550" },
+            { name: "Báscula Inteligente con App", category: "Salud y Bienestar", price: 29.99, rating: 4.7, imageUrl: "https://images.unsplash.com/photo-1589670301387-c37651a9291a?q=80&w=400", affiliateUrl: "https://www.amazon.com/s?k=smart+scale" },
+            { name: "Monitor de Presión Arterial de Muñeca", category: "Salud y Bienestar", price: 35.50, rating: 4.8, imageUrl: "https://images.unsplash.com/photo-1620912147326-901ac21fe0a3?q=80&w=400", affiliateUrl: "https://www.amazon.com/s?k=blood+pressure+monitor" },
+            { name: "Masajeador de Percusión Muscular", category: "Salud y Bienestar", price: 89.99, rating: 4.8, imageUrl: "https://images.unsplash.com/photo-1591328994782-628d324b1ac2?q=80&w=400", affiliateUrl: "https://www.amazon.com/s?k=massage+gun" },
+            { name: "Difusor de Aceites Esenciales", category: "Salud y Bienestar", price: 25.99, rating: 4.6, imageUrl: "https://images.unsplash.com/photo-1602926027429-a7730a845949?q=80&w=400", affiliateUrl: "https://www.amazon.com/s?k=essential+oil+diffuser" },
+            { name: "Lámpara de Terapia de Luz Solar", category: "Salud y Bienestar", price: 45.00, rating: 4.7, imageUrl: "https://images.unsplash.com/photo-1600869158243-34e8d35314a4?q=80&w=400", affiliateUrl: "https://www.amazon.com/s?k=light+therapy+lamp" },
+            { name: "Esterilla de Yoga Antideslizante", category: "Salud y Bienestar", price: 28.99, rating: 4.8, imageUrl: "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?q=80&w=400", affiliateUrl: "https://www.amazon.com/s?k=yoga+mat" },
+            { name: "Set de Mancuernas Ajustables", category: "Salud y Bienestar", price: 149.99, rating: 4.7, imageUrl: "https://images.unsplash.com/photo-1584735935682-2f2b62d0a520?q=80&w=400", affiliateUrl: "https://www.amazon.com/s?k=adjustable+dumbbells" },
+            { name: "Purificador de Aire con Filtro HEPA", category: "Salud y Bienestar", price: 99.99, rating: 4.8, imageUrl: "https://images.unsplash.com/photo-1629853347594-846a2971a938?q=80&w=400", affiliateUrl: "https://www.amazon.com/s?k=air+purifier+hepa" },
+            { name: "Almohada Ortopédica Cervical", category: "Salud y Bienestar", price: 39.99, rating: 4.6, imageUrl: "https://images.unsplash.com/photo-1583513702525-f99a4198854b?q=80&w=400", affiliateUrl: "https://www.amazon.com/s?k=cervical+pillow" },
+            { name: "Cuerda para Saltar de Alta Velocidad", category: "Salud y Bienestar", price: 15.99, rating: 4.7, imageUrl: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?q=80&w=400", affiliateUrl: "https://www.amazon.com/s?k=speed+jump+rope" },
+        ];
+        
+        // --- Main App Logic ---
+        (async () => {
+            document.getElementById('year').textContent = new Date().getFullYear();
+            loader.classList.remove('hidden');
+            
+            let app, auth, db, storage, productsCollectionRef, unsubscribeProducts;
+
+            try {
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+                storage = getStorage(app);
+                productsCollectionRef = collection(db, `artifacts/${appId}/public/data/products`);
+                setLogLevel('debug');
+            } catch (error) {
+                console.error("CRITICAL: Failed to initialize Firebase.", error);
+                loader.classList.add('hidden');
+                productGrid.innerHTML = `<p class="col-span-full text-center text-red-500">Error de conexión. No se pudo cargar la tienda.</p>`;
+                return;
+            }
+
+            const seedDatabase = async () => {
+                console.log("Seeding database with initial products...");
+                const batch = writeBatch(db);
+                seedProducts.forEach(product => {
+                    const docRef = doc(productsCollectionRef);
+                    batch.set(docRef, product);
+                });
+                try {
+                    await batch.commit();
+                    console.log("Database seeded successfully!");
+                } catch (error) {
+                    console.error("Error seeding database: ", error);
+                }
+            };
+            
+            const listenForProducts = () => {
+                if (unsubscribeProducts) unsubscribeProducts();
+                let isFirstLoad = true;
+                
+                unsubscribeProducts = onSnapshot(productsCollectionRef, (snapshot) => {
+                    const firebaseProducts = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+
+                    if (isFirstLoad) {
+                        loader.classList.add('hidden');
+                        productGrid.classList.remove('hidden');
+                        isFirstLoad = false;
+                    }
+
+                    if (snapshot.empty && !localStorage.getItem('dbSeeded')) {
+                        console.log("Database is empty. Attempting to seed...");
+                        seedDatabase();
+                        localStorage.setItem('dbSeeded', 'true');
+                    } else {
+                        allProducts = firebaseProducts;
+                        populateCategories();
+                        renderProducts();
+                    }
+                }, (error) => {
+                    console.error("Error connecting to Firebase.", error);
+                    loader.classList.add('hidden');
+                    productGrid.innerHTML = `<p class="col-span-full text-center text-yellow-500">No se pudo conectar a la base de datos. Mostrando datos de respaldo.</p>`;
+                    allProducts = seedProducts.map((p, i) => ({...p, id: `static_${i}`}));
+                    populateCategories();
+                    renderProducts();
+                });
+            };
+
+            const renderProducts = () => {
+                const searchTerm = searchInput.value.toLowerCase();
+                const selectedCategory = categoryFilter.value;
+                
+                const filteredProducts = allProducts.filter(p => 
+                    p.name && p.category && (p.name.toLowerCase().includes(searchTerm) || p.category.toLowerCase().includes(searchTerm)) &&
+                    (selectedCategory === 'all' || p.category === selectedCategory)
+                );
+
+                productGrid.innerHTML = '';
+                if (filteredProducts.length === 0) {
+                    productGrid.innerHTML = `<p class="col-span-full text-center text-gray-400">No se encontraron productos.</p>`;
+                    return;
+                }
+                
+                filteredProducts.forEach(product => {
+                    const stars = '⭐'.repeat(Math.round(product.rating || 0)) + '✩'.repeat(5 - Math.round(product.rating || 0));
+                    const adminButtons = adminMode ? `
+                        <div class="absolute top-2 right-2 flex gap-2">
+                            <button class="edit-btn btn-edit p-2 rounded-full text-white shadow-lg" data-id="${product.id}"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.5L14.732 3.732z" /></svg></button>
+                            <button class="delete-btn btn-delete p-2 rounded-full text-white shadow-lg" data-id="${product.id}"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg></button>
+                        </div>
+                    ` : '';
+
+                    const productCard = document.createElement('div');
+                    productCard.className = "card rounded-lg overflow-hidden flex flex-col p-4 relative";
+                    productCard.innerHTML = `
+                        ${adminButtons}
+                        <div class="bg-[#0D1117] rounded-md mb-4 aspect-square flex items-center justify-center">
+                            <img src="${product.imageUrl}" alt="${product.name}" class="product-image w-full h-full object-cover" loading="lazy">
+                        </div>
+                        <div class="flex flex-col flex-grow">
+                            <span class="text-xs text-gray-500 font-semibold">${(product.category || '').toUpperCase()}</span>
+                            <h3 class="text-sm font-bold text-gray-200 mt-1 flex-grow">${product.name}</h3>
+                            <div class="flex items-center mt-2">
+                                <span class="text-yellow-400 text-xs">${stars}</span>
+                                <span class="text-gray-400 text-xs ml-2">(${product.rating})</span>
+                            </div>
+                            <div class="flex items-center justify-between mt-4">
+                                <span class="text-xl font-black text-white">$${Number(product.price || 0).toFixed(2)}</span>
+                                <a href="${product.affiliateUrl}" target="_blank" rel="noopener noreferrer" class="btn-amazon text-xs font-bold py-2 px-3 rounded-md">Ver en Amazon</a>
+                            </div>
+                        </div>
+                    `;
+                    productGrid.appendChild(productCard);
+
+                    const imageElement = productCard.querySelector('.product-image');
+                    imageElement.onerror = () => {
+                        imageElement.onerror = null;
+                        imageElement.src = 'https://placehold.co/400x400/161B22/FFFFFF?text=Imagen%20No%20Disponible';
+                    };
+                });
+            };
+            
+            const populateCategories = () => {
+                const categories = [...new Set(allProducts.map(p => p.category).filter(Boolean))];
+                const currentVal = categoryFilter.value;
+                categoryFilter.innerHTML = '<option value="all">Todas las Categorías</option>';
+                categories.sort().forEach(category => {
+                    const option = document.createElement('option');
+                    option.value = category;
+                    option.textContent = category;
+                    categoryFilter.appendChild(option);
+                });
+                categoryFilter.value = currentVal;
+            };
+
+            const openProductModal = (product = null) => {
+                productForm.reset();
+                imagePreview.classList.add('hidden');
+                imagePreview.src = '';
+                if (product) {
+                    modalTitle.textContent = "Editar Producto";
+                    document.getElementById('product-id').value = product.id;
+                    document.getElementById('product-name').value = product.name;
+                    document.getElementById('product-category').value = product.category;
+                    document.getElementById('product-price').value = product.price;
+                    document.getElementById('product-rating').value = product.rating;
+                    imageUrlInput.value = product.imageUrl;
+                    document.getElementById('product-affiliateUrl').value = product.affiliateUrl;
+                    if (product.imageUrl) {
+                        imagePreview.src = product.imageUrl;
+                        imagePreview.classList.remove('hidden');
+                    }
+                } else {
+                    modalTitle.textContent = "Agregar Producto";
+                    document.getElementById('product-id').value = '';
+                    document.getElementById('product-affiliateUrl').value = 'https://www.amazon.com/';
+                }
+                productModal.classList.remove('hidden');
+                productModal.classList.add('flex');
+            };
+
+            const closeProductModal = () => {
+                productModal.classList.add('hidden');
+                productModal.classList.remove('flex');
+            };
+
+            const showConfirmation = (title, message) => {
+                return new Promise((resolve) => {
+                    document.getElementById('confirm-title').textContent = title;
+                    document.getElementById('confirm-message').textContent = message;
+                    confirmModal.classList.remove('hidden');
+                    confirmModal.classList.add('flex');
+
+                    const okBtn = document.getElementById('confirm-ok-btn');
+                    const cancelBtn = document.getElementById('confirm-cancel-btn');
+                    
+                    const onOk = () => { cleanup(); resolve(true); };
+                    const onCancel = () => { cleanup(); resolve(false); };
+
+                    const cleanup = () => {
+                        okBtn.removeEventListener('click', onOk);
+                        cancelBtn.removeEventListener('click', onCancel);
+                        confirmModal.classList.add('hidden');
+                        confirmModal.classList.remove('flex');
+                    };
+
+                    okBtn.addEventListener('click', onOk, { once: true });
+                    cancelBtn.addEventListener('click', onCancel, { once: true });
+                });
+            };
+
+            const toggleAdminMode = () => {
+                adminMode = !adminMode;
+                adminControls.classList.toggle('hidden');
+                adminToggle.classList.toggle('text-purple-400', adminMode);
+                renderProducts();
+            };
+
+            const handleSave = async () => {
+                const id = document.getElementById('product-id').value;
+                const productData = {
+                    name: document.getElementById('product-name').value,
+                    category: document.getElementById('product-category').value,
+                    price: parseFloat(document.getElementById('product-price').value) || 0,
+                    rating: parseFloat(document.getElementById('product-rating').value) || 0,
+                    imageUrl: document.getElementById('product-imageUrl').value,
+                    affiliateUrl: document.getElementById('product-affiliateUrl').value,
+                };
+
+                if (!productData.name || !productData.affiliateUrl || !productData.imageUrl) {
+                    showConfirmation("Campos Incompletos", "Por favor, completa el nombre, la URL de afiliado y la imagen.");
+                    return;
+                }
+
+                saveProductBtn.disabled = true;
+                document.getElementById('save-btn-text').classList.add('hidden');
+                document.getElementById('save-spinner').classList.remove('hidden');
+
+                try {
+                    if (id) {
+                        await updateDoc(doc(productsCollectionRef, id), productData);
+                    } else {
+                        await addDoc(productsCollectionRef, productData);
+                    }
+                    closeProductModal();
+                } catch (error) {
+                    console.error("Error saving product:", error);
+                    showConfirmation("Error", "No se pudo guardar el producto. Inténtalo de nuevo.");
+                } finally {
+                    saveProductBtn.disabled = false;
+                    document.getElementById('save-btn-text').classList.remove('hidden');
+                    document.getElementById('save-spinner').classList.add('hidden');
+                }
+            };
+
+            const handleImageUpload = (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                const storageRef = ref(storage, `product_images/${Date.now()}_${file.name}`);
+                saveProductBtn.disabled = true;
+                document.getElementById('save-btn-text').textContent = "Subiendo imagen...";
+
+                uploadBytes(storageRef, file)
+                    .then(snapshot => getDownloadURL(snapshot.ref))
+                    .then(downloadURL => {
+                        imageUrlInput.value = downloadURL;
+                        imagePreview.src = downloadURL;
+                        imagePreview.classList.remove('hidden');
+                    })
+                    .catch(error => {
+                        console.error("Upload failed", error);
+                        showConfirmation("Error de Subida", "No se pudo subir la imagen.");
+                    })
+                    .finally(() => {
+                        saveProductBtn.disabled = false;
+                        document.getElementById('save-btn-text').textContent = "Guardar Cambios";
+                    });
+            };
+
+            const handleGridClick = async (e) => {
+                const button = e.target.closest('.edit-btn, .delete-btn');
+                if (!button) return;
+
+                const productId = button.dataset.id;
+                if (!productId) {
+                    console.error("Button is missing a product ID", button);
+                    return;
+                }
+                
+                const productToInteract = allProducts.find(p => p.id === productId);
+                if (!productToInteract) {
+                    console.error("Could not find product in allProducts array with id:", productId);
+                    await showConfirmation("Error", "No se pudo encontrar el producto para realizar esta acción.");
+                    return;
+                }
+                
+                if (button.classList.contains('edit-btn')) {
+                    openProductModal(productToInteract);
+                } else if (button.classList.contains('delete-btn')) {
+                    const confirmed = await showConfirmation('Eliminar Producto', '¿Estás seguro de que quieres eliminar este producto?');
+                    if (confirmed) {
+                        try {
+                            await deleteDoc(doc(productsCollectionRef, productId));
+                        } catch (error) {
+                            console.error("Error deleting product:", error);
+                            await showConfirmation("Error", "No se pudo eliminar el producto.");
+                        }
+                    }
+                }
+            };
+
+            // --- Attach Event Listeners ---
+            searchInput.addEventListener('input', renderProducts);
+            categoryFilter.addEventListener('change', renderProducts);
+            adminToggle.addEventListener('click', toggleAdminMode);
+            addProductBtn.addEventListener('click', () => openProductModal());
+            closeModalBtn.addEventListener('click', closeProductModal);
+            productModal.addEventListener('click', (e) => { if (e.target === productModal) closeProductModal(); });
+            productForm.addEventListener('submit', (e) => e.preventDefault());
+            saveProductBtn.addEventListener('click', handleSave);
+            imageFileInput.addEventListener('change', handleImageUpload);
+            productGrid.addEventListener('click', handleGridClick);
+            
+            // --- Authenticate and Start Listening ---
+            onAuthStateChanged(auth, (user) => {
+                if (user) {
+                    listenForProducts();
+                } else {
+                    (async () => {
+                        try {
+                            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                                await signInWithCustomToken(auth, __initial_auth_token);
+                            } else {
+                                await signInAnonymously(auth);
+                            }
+                        } catch (error) {
+                            console.error("Authentication failed:", error);
+                            loader.classList.add('hidden');
+                            productGrid.innerHTML = `<p class="col-span-full text-center text-red-500">Error de autenticación. No se pudo cargar la tienda.</p>`;
+                        }
+                    })();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
